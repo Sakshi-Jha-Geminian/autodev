@@ -1,3 +1,4 @@
+import os
 import sys
 import subprocess
 
@@ -83,8 +84,13 @@ def run_command(cmd, preview=False):
         return False
 
     # Save history only if real execution
-    with open("utils/history.log", "a") as f:
-        f.write(cmd + "\n")
+    import os
+
+    if not preview:
+        os.makedirs("utils", exist_ok=True)
+
+        with open("utils/history.log", "a") as f:
+            f.write(cmd + "\n")
 
     return True
 
