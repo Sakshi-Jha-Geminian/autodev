@@ -1,0 +1,15 @@
+__pycache__/
+*.pyc
+*.pyo
+
+
+venv/
+.env
+
+
+utils/history.log
+
+
+.DS_Store
+
+test_project/
