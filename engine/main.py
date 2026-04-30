@@ -2,6 +2,10 @@ import os
 import sys
 import subprocess
 
+if sys.platform == "win32":
+    import io
+    sys.stdout = io.TextIOWrapper(sys.stdout.buffer, encoding='utf-8')
+
 from installer_loader import get_installer
 from setup_handler import setup_python
 from package_map import get_package_name
@@ -73,7 +77,7 @@ def run_command(cmd, preview=False):
     )
 
     if result.returncode != 0:
-        print(f"❌ Error:\n{result.stderr}")
+        print(f" Error:\n{result.stderr}")
 
         try:
             from error_explainer import explain_error
@@ -105,39 +109,39 @@ def install_package(pkg, manager, preview):
     elif manager == "dnf":
         cmd = f"sudo dnf install -y {pkg_name}"
     else:
-        print("❌ Unsupported OS")
+        print(" Unsupported OS")
         return
 
     if run_command(cmd, preview):
-        print("✅ Installed via package manager")
+        print(" Installed via package manager")
         return
 
     print("⚠️ Primary install failed. Trying fallback...")
 
     # SNAP
-    print("🔄 Trying snap...")
+    print(" Trying snap...")
     if run_command(f"sudo snap install {pkg_name}", preview):
-        print("✅ Installed via snap")
+        print(" Installed via snap")
         return
 
-    print("🔁 Retrying snap with --classic...")
+    print(" Retrying snap with --classic...")
     if run_command(f"sudo snap install {pkg_name} --classic", preview):
-        print("✅ Installed via snap (classic)")
+        print(" Installed via snap (classic)")
         return
 
     # FLATPAK
-    print("🔄 Trying flatpak...")
+    print(" Trying flatpak...")
     run_command("sudo apt install -y flatpak", preview)
 
     if run_command(f"flatpak install -y flathub {pkg_name}"):
-        print("✅ Installed via flatpak")
+        print(" Installed via flatpak")
         return
 
-    print("❌ Failed to install package using all methods")
+    print(" Failed to install package using all methods")
 
 
 def main():
-    print("🔥 DEBUG: main() started")
+    print(" DEBUG: main() started")
 
     if len(sys.argv) < 2:
         print('Usage: autodev "install <package>"')
@@ -156,9 +160,9 @@ def main():
     # 🔥 Explain before action
     explain_action(intent)
 
-    confirm = input("👉 Proceed? (y/n): ").lower()
+    confirm = input(" Proceed? (y/n): ").lower()
     if confirm != "y":
-        print("❌ Operation cancelled")
+        print(" Operation cancelled")
         return
 
     if intent["action"] == "install":
@@ -167,7 +171,7 @@ def main():
         installer = get_installer(pkg)
 
         if installer:
-            print(f"🚀 Using custom installer for {pkg}")
+            print(f" Using custom installer for {pkg}")
             installer(manager, preview)
             suggest_for_package(pkg, run_command, preview)
         else:
@@ -196,7 +200,7 @@ def main():
         if target == "git":
             fix_git(manager)
         else:
-            print("❌ Fix not supported for this tool")
+            print(" Fix not supported for this tool")
 
 
     elif intent["action"] == "setup_full":
@@ -207,7 +211,7 @@ def main():
             preview
         )
     else:
-        print("❌ Command not understood")
+        print(" Command not understood")
 
 
 if __name__ == "__main__":
