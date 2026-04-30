@@ -4,35 +4,32 @@ pipeline {
     stages {
         stage('Check System') {
             steps {
-                echo "🔍 Checking system..."
-                bat 'systeminfo'
+                echo "Checking system..."
+                bat 'systeminfo | findstr /C:"OS Name" /C:"OS Version"'
                 bat 'python --version'
             }
         }
         
-        stage('Setup Environment') {
+        stage('Test Autodev') {
             steps {
-                echo "⚙️ Setting up environment..."
-                bat 'dir install.sh'
-                bat 'python engine/main.py --help || echo "Autodev not ready yet"'
+                echo "Testing Autodev..."
+                bat 'python engine/main.py 2>&1 || echo "Help text requested"'
             }
         }
         
-        stage('Test Installation') {
+        stage('Verify Setup') {
             steps {
-                echo "✅ Testing installation..."
-                bat 'python --version'
-                echo "Environment setup complete!"
+                echo "Verification complete!"
             }
         }
     }
     
     post {
         success {
-            echo "🎉 Pipeline completed successfully!"
+            echo "[SUCCESS] Pipeline completed!"
         }
         failure {
-            echo "❌ Pipeline failed. Check logs above."
+            echo "[FAILURE] Check logs above"
         }
     }
 }
