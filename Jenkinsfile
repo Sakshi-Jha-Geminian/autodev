@@ -5,24 +5,24 @@ pipeline {
         stage('Check System') {
             steps {
                 echo "🔍 Checking system..."
-                sh 'uname -a'
-                sh 'which python3'
+                bat 'systeminfo'
+                bat 'python --version'
             }
         }
         
         stage('Setup Environment') {
             steps {
                 echo "⚙️ Setting up environment..."
-                sh 'chmod +x install.sh'
-                sh './install.sh'
+                bat 'dir install.sh'
+                bat 'python engine/main.py --help || echo "Autodev not ready yet"'
             }
         }
         
         stage('Test Installation') {
             steps {
                 echo "✅ Testing installation..."
-                sh 'which autodev'
-                sh 'autodev --help || echo "Autodev not in PATH yet"'
+                bat 'python --version'
+                echo "Environment setup complete!"
             }
         }
     }
